@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新能源充电桩工程交付 · AI 质检与审单闭环演示系统</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F5F5F7;
+      --surface-hover: #ECECEE;
+      --ink: #111111;
+      --text: #1D1D1F;
+      --sub: #6E6E73;
+      --muted: #86868B;
+      --line: #E5E5E7;
+      --line-strong: #D2D2D7;
+      --green-ink: #15803D;
+      --green-bg: #ECFDF5;
+      --green-bd: #A7F3D0;
+      --amber-ink: #B45309;
+      --amber-bg: #FFFBEB;
+      --amber-bd: #FDE68A;
+      --red-ink: #B91C1C;
+      --red-bg: #FEF2F2;
+      --red-bd: #FECACA;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 顶部极简导航栏 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      padding: 0 32px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.2px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 16px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink);
+    }
+
+    .nav-tab.active {
+      background: #FFFFFF;
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .api-pill {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--sub);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 主画布 */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 32px 48px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 24px;
+    }
+
+    .page-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.3px;
+    }
+
+    .page-desc {
+      font-size: 13.5px;
+      color: var(--sub);
+      margin-top: 6px;
+      max-width: 760px;
+    }
+
+    /* ==================== Tab 1: 架构 & ROI ==================== */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 1fr 24px 1.15fr 24px 1fr;
+      align-items: stretch;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .arch-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .arch-col {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .arch-col.core {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .arch-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      padding: 3px 9px;
+      border-radius: 5px;
+      background: var(--surface);
+      color: var(--sub);
+      width: fit-content;
+    }
+
+    .arch-col.core .arch-tag {
+      background: rgba(255, 255, 255, 0.14);
+      color: #E5E5E7;
+    }
+
+    .arch-h {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .arch-col.core .arch-h {
+      color: #FFFFFF;
+    }
+
+    .arch-sub {
+      font-size: 12.5px;
+      color: var(--sub);
+      line-height: 1.5;
+    }
+
+    .arch-col.core .arch-sub {
+      color: #A1A1A6;
+    }
+
+    .arch-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 2px;
+    }
+
+    .arch-list li {
+      font-size: 12.8px;
+      color: var(--text);
+      padding: 9px 11px;
+      background: var(--surface);
+      border-radius: 7px;
+      line-height: 1.45;
+    }
+
+    .arch-col.core .arch-list li {
+      background: rgba(255, 255, 255, 0.08);
+      color: #F5F5F7;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .arch-list li strong {
+      font-weight: 600;
+    }
+
+    .arch-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .arch-col.core .arch-foot {
+      border-top-color: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+    }
+
+    /* ROI 测算器 */
+    .roi-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 24px 28px;
+    }
+
+    .roi-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .roi-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .roi-note {
+      font-size: 12.5px;
+      color: var(--sub);
+    }
+
+    .roi-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+      color: var(--sub);
+    }
+
+    .slider-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #111111;
+      cursor: pointer;
+    }
+
+    .roi-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .roi-kpi {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .roi-kpi-num {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .roi-kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .roi-kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* ==================== Tab 2: 师傅小程序端 ==================== */
+    .scenario-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .scenario-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--line-strong);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #2C2C2E;
+    }
+
+    .btn-primary:disabled {
+      background: #D2D2D7;
+      border-color: #D2D2D7;
+      color: #86868B;
+      cursor: not-allowed;
+    }
+
+    .mobile-split {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* 极简手机框 */
+    .phone-frame {
+      border: 8px solid #1D1D1F;
+      border-radius: 34px;
+      background: #FFFFFF;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    .phone-notch {
+      height: 26px;
+      background: #1D1D1F;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .phone-pill {
+      width: 76px;
+      height: 5px;
+      border-radius: 99px;
+      background: #3A3A3C;
+    }
+
+    .phone-nav {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #FFFFFF;
+    }
+
+    .phone-nav-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .phone-nav-tag {
+      font-size: 11px;
+      color: var(--sub);
+      background: var(--surface);
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .phone-body {
+      padding: 14px 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #FAFAFA;
+      min-height: 580px;
+    }
+
+    .m-card {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+
+    .m-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 3px 0;
+    }
+
+    .m-label {
+      color: var(--sub);
+    }
+
+    .m-val {
+      font-weight: 600;
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .char-diff {
+      color: var(--red-ink);
+      background: var(--red-bg);
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    .photo-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .photo-thumb {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .photo-thumb svg {
+      display: block;
+      width: 100%;
+      height: 66px;
+    }
+
+    .photo-cap {
+      font-size: 10.5px;
+      color: var(--sub);
+      text-align: center;
+      padding: 4px 2px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--line);
+    }
+
+    /* 状态徽章 */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+      border: 1px solid transparent;
+    }
+
+    .badge.green {
+      color: var(--green-ink);
+      background: var(--green-bg);
+      border-color: var(--green-bd);
+    }
+
+    .badge.amber {
+      color: var(--amber-ink);
+      background: var(--amber-bg);
+      border-color: var(--amber-bd);
+    }
+
+    .badge.red {
+      color: var(--red-ink);
+      background: var(--red-bg);
+      border-color: var(--red-bd);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .gate-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .gate-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: var(--surface);
+    }
+
+    .gate-item.fail {
+      background: var(--red-bg);
+      color: var(--red-ink);
+    }
+
+    .gate-item.warn {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+    }
+
+    .m-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    /* 右侧黑盒 API 与引擎诊断 */
+    .api-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #FFFFFF;
+      padding: 18px 20px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .code-box {
+      background: #141416;
+      color: #E5E5E7;
+      border-radius: 9px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .upload-zone {
+      border: 1.5px dashed var(--line-strong);
+      border-radius: 9px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      font-size: 12.5px;
+      color: var(--sub);
+    }
+
+    .preview-img-box {
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #FFFFFF;
+    }
+
+    .preview-img-box img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
+
+    /* ==================== Tab 3: 平台审单副驾 ==================== */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 18px;
+      background: #FFFFFF;
+    }
+
+    .stat-val {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-name {
+      font-size: 12.5px;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .queue-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .queue-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 4px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .filter-chip.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .order-list {
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    .order-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .order-item:hover {
+      background: #FAFAFC;
+    }
+
+    .order-item.active {
+      background: var(--surface);
+      border-left: 3px solid var(--ink);
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .order-no {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .order-meta {
+      font-size: 12px;
+      color: var(--sub);
+    }
+
+    .detail-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #FFFFFF;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .detail-photos {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .detail-photo-card {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .detail-photo-card svg {
+      width: 100%;
+      height: 128px;
+      display: block;
+    }
+
+    .detail-photo-foot {
+      padding: 7px 10px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .audit-table th, .audit-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .audit-table th {
+      color: var(--sub);
+      font-weight: 600;
+      font-size: 12px;
+      background: var(--surface);
+    }
+
+    .action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 28px;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 980px) {
+      .arch-grid, .mobile-split, .workbench, .roi-controls {
+        grid-template-columns: 1fr;
+      }
+      .arch-arrow {
+        display: none;
+      }
+      .roi-kpis, .stats-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        height: auto;
+        padding: 10px 14px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        width: 100%;
+      }
+      .brand-sub, .api-pill {
+        display: none;
+      }
+      .brand-title {
+        font-size: 13.5px;
+      }
+      .nav-tabs {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .nav-tab {
+        padding: 7px 3px;
+        font-size: 11px;
+        text-align: center;
+        white-space: normal;
+        line-height: 1.25;
+        min-width: 0;
+      }
+      .container {
+        padding: 16px 14px 40px;
+        width: 100%;
+        overflow-x: hidden;
+      }
+      .arch-col, .panel-card, .detail-box, .queue-box, .roi-box, .phone-frame {
+        min-width: 0;
+        max-width: 100%;
+      }
+      .code-box {
+        max-width: 100%;
+        font-size: 11px;
+      }
+      .page-head {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding-bottom: 14px;
+        margin-bottom: 16px;
+      }
+      .page-title {
+        font-size: 20px;
+      }
+      .page-head .btn {
+        width: 100%;
+        min-height: 42px;
+      }
+      .roi-box {
+        padding: 16px 14px;
+      }
+      .roi-controls {
+        padding: 14px;
+        gap: 16px;
+      }
+      .roi-kpi-num {
+        font-size: 21px;
+      }
+      /* 手机端去掉多余黑色手机外壳，避免“手机里套手机” */
+      .phone-frame {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: none;
+      }
+      .phone-notch {
+        display: none;
+      }
+      .phone-body {
+        min-height: auto;
+        padding: 12px;
+      }
+      .btn {
+        min-height: 42px;
+      }
+      .scenario-pills {
+        width: 100%;
+      }
+      .scenario-pills .btn {
+        flex: 1 1 100%;
+        text-align: left;
+      }
+      .detail-photos {
+        grid-template-columns: 1fr;
+      }
+      .audit-table {
+        min-width: 520px;
+      }
+      .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .action-bar > div {
+        width: 100%;
+        flex-direction: column;
+      }
+      .action-bar .btn {
+        width: 100%;
+      }
+      .toast {
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">AI</div>
+      <div>
+        <div class="brand-title">充电桩工程交付 · 端云协同 AI 质检与审单闭环</div>
+        <div class="brand-sub">交互原型演示 · 全流程脱敏样例数据</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="arch">1. 端云架构与 ROI</button>
+      <button class="nav-tab" data-tab="worker">2. 师傅小程序端预检</button>
+      <button class="nav-tab" data-tab="copilot">3. 平台审单副驾</button>
+    </nav>
+
+    <div class="api-pill">黑盒 API 交付模式 · 离线演示</div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 标签页 1: 端云协同架构 & ROI ==================== -->
+    <section id="tab-arch" class="tab-panel active">
+      <div class="page-head">
+        <div>
+          <div class="page-kicker">SYSTEM ARCHITECTURE &amp; COMMERCIAL ROI</div>
+          <h1 class="page-title">端侧防退单 + 云端黑盒大脑 + 平台零侵入审单</h1>
+          <p class="page-desc">面向充电桩运营商与总包平台：前端轻量化赋能下游服务商把退单消灭在撤场前，云端封装千单级实战沉淀的多模态质检与防欺诈引擎，助力平台审单人力直降 75%、下游单均综合成本下降 ¥40~50。</p>
+        </div>
+        <button class="btn btn-primary" onclick="switchTab('worker')">进入实时交互演示 →</button>
+      </div>
+
+      <!-- 三段式协同架构 -->
+      <div class="arch-grid">
+        <div class="arch-col">
+          <span class="arch-tag">端侧 · 下游服务商 / 师傅小程序</span>
+          <div class="arch-h">现场 10 秒防退单预检</div>
+          <div class="arch-sub">不改变师傅拍照习惯，在提交审核前先过一遍平台同源标准。</div>
+          <ul class="arch-list">
+            <li><strong>拍铭牌自动填单：</strong>地库暗光拍桩体铭牌，自动回填 15 位设备号与 VIN，告别人工抄错。</li>
+            <li><strong>地库弱网离线暂存：</strong>无信号区照常拍摄保存，出地库自动断点续传与推进工单节点。</li>
+            <li><strong>撤场前实时模拟审单：</strong>缺图、模糊、编码不符当场告警，把返工消灭在离开车主家之前。</li>
+          </ul>
+          <div class="arch-foot">价值：退单率 18% → &lt;2% ｜ 单均省 ¥40~50</div>
+        </div>
+
+        <div class="arch-arrow">→</div>
+
+        <div class="arch-col core">
+          <span class="arch-tag">云端 · 核心技术壁垒（黑盒 API 输出）</span>
+          <div class="arch-h">多模态质检与防欺诈中台</div>
+          <div class="arch-sub">封装千单真实脏数据边界经验，仅对外暴露标准 REST 接口，杜绝底层规则泄密。</div>
+          <ul class="arch-list">
+            <li><strong>L1 完整性与画质门禁：</strong>秒检缺项、黑屏、严重虚焦、屏幕翻拍与局部反光遮挡。</li>
+            <li><strong>L2 专用 OCR + 字形消歧：</strong>逐位校验铭牌编码，精准识别高混淆字符（如 O/0、I/1、B/8）。</li>
+            <li><strong>L3 生产与独立视觉裁判解耦：</strong>多模态校验配电箱封堵、空开规格、线径与施工工艺。</li>
+            <li><strong>L4 跨单图像防欺诈库：</strong>感知哈希 + 视觉向量比对历史图库，秒抓跨单套图复用作弊。</li>
+          </ul>
+          <div class="arch-foot">接口 SLA：标准 API 2 天对接 ｜ 单单核验 &lt; 6 秒</div>
+        </div>
+
+        <div class="arch-arrow">→</div>
+
+        <div class="arch-col">
+          <span class="arch-tag">平台侧 · 零侵入审单副驾</span>
+          <div class="arch-h">红绿灯自动分流审单台</div>
+          <div class="arch-sub">无需改动甲方老旧后台源码，支持浏览器插件或旁路工作台快速挂接上线。</div>
+          <ul class="arch-list">
+            <li><strong>80% 绿灯单批量秒放：</strong>四级门禁全通过直接进绿灯池，支持审单员一键批量放行。</li>
+            <li><strong>20% 黄红灯精准标框：</strong>自动高亮差异字符、对比历史重复图并生成规范退回话术。</li>
+            <li><strong>越用越准的自学习闭环：</strong>审核员每次复核动作自动回流离线评测集，持续迭代精度。</li>
+          </ul>
+          <div class="arch-foot">价值：审单人力降 75% ｜ 审核时效 3天 → 秒级</div>
+        </div>
+      </div>
+
+      <!-- 商业 ROI 计算器 -->
+      <div class="roi-box">
+        <div class="roi-head">
+          <div>
+            <div class="roi-title">双端降本增效 ROI 实时测算</div>
+            <div class="roi-note">拖动滑块模拟不同平台规模下的年度财务收益（基于行业平均人力与返工成本口径）</div>
+          </div>
+        </div>
+        <div class="roi-controls">
+          <div class="slider-group">
+            <div class="slider-top">
+              <span>平台月均安装工单量</span>
+              <span class="slider-val" id="val-orders">3,000 单/月</span>
+            </div>
+            <input type="range" id="slider-orders" min="500" max="20000" step="500" value="3000" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-top">
+              <span>平台现有专职审单人员规模</span>
+              <span class="slider-val" id="val-staff">5 人</span>
+            </div>
+            <input type="range" id="slider-staff" min="1" max="20" step="1" value="5" />
+          </div>
+        </div>
+        <div class="roi-kpis">
+          <div class="roi-kpi">
+            <div class="roi-kpi-num" id="kpi-staff-save">¥45.0 万</div>
+            <div class="roi-kpi-label">平台年省审单人力成本</div>
+            <div class="roi-kpi-sub">人效提升 4 倍 · 释放 75% 审单工时</div>
+          </div>
+          <div class="roi-kpi">
+            <div class="roi-kpi-num" id="kpi-vendor-save">¥162.0 万</div>
+            <div class="roi-kpi-label">下游生态年释放利润池</div>
+            <div class="roi-kpi-sub">退单率降至 2% 内 · 约 ¥45/单降本</div>
+          </div>
+          <div class="roi-kpi">
+            <div class="roi-kpi-num" id="kpi-total-save">¥207.0 万</div>
+            <div class="roi-kpi-label">全链路年度综合经济价值</div>
+            <div class="roi-kpi-sub">平台控费与服务商让利双赢</div>
+          </div>
+          <div class="roi-kpi">
+            <div class="roi-kpi-num">&lt; 2 个月</div>
+            <div class="roi-kpi-label">预计项目投资回收期</div>
+            <div class="roi-kpi-sub">支持 300 单历史盲测达标后签约</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 标签页 2: 师傅小程序端预检 ==================== -->
+    <section id="tab-worker" class="tab-panel">
+      <div class="page-head">
+        <div>
+          <div class="page-kicker">MOBILE WORKER PRE-CHECK · 端侧实时拦截</div>
+          <h1 class="page-title">师傅小程序端：撤场前 10 秒模拟平台审单</h1>
+          <p class="page-desc">点击上方不同工单场景，体验现场拍摄后云端黑盒引擎如何在 6 秒内拦截编码输错（如 O/0 混淆）、模糊漏拍和套图作弊，并可将合格工单直接推送到「平台审单副驾」。</p>
+        </div>
+      </div>
+
+      <div class="scenario-bar">
+        <div class="scenario-pills">
+          <button class="btn active" data-scene="pass">场景 1：绿灯一次过（标准完工）</button>
+          <button class="btn" data-scene="fix">场景 2：O/0 误录 + 模糊图撤场前拦截</button>
+          <button class="btn" data-scene="fraud">场景 3：跨单套图复用红灯阻断</button>
+        </div>
+        <button class="btn" id="btn-rerun-check">重新触发 AI 预检</button>
+      </div>
+
+      <div class="mobile-split">
+        <!-- 手机壳模拟小程序 -->
+        <div class="phone-frame">
+          <div class="phone-notch"><div class="phone-pill"></div></div>
+          <div class="phone-nav">
+            <span class="phone-nav-title">施工完工预检助手</span>
+            <span class="phone-nav-tag" id="m-status-tag">待预检</span>
+          </div>
+          <div class="phone-body">
+            <div class="m-card">
+              <div class="m-row"><span class="m-label">工单编号</span><span class="m-val" id="m-order-no">-</span></div>
+              <div class="m-row"><span class="m-label">车架号 VIN</span><span class="m-val" id="m-vin">-</span></div>
+              <div class="m-row"><span class="m-label">录入设备号</span><span class="m-val" id="m-device">-</span></div>
+              <div class="m-row"><span class="m-label">线缆 / 米数</span><span class="m-val" id="m-spec">-</span></div>
+            </div>
+
+            <div class="m-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+                <span style="font-weight:600;color:var(--ink);">现场完工照（已自动加 AI 识别框）</span>
+                <span style="color:var(--muted);font-size:11px;">3 / 3 必传</span>
+              </div>
+              <div class="photo-strip" id="m-photo-strip"></div>
+            </div>
+
+            <div class="m-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-size:12px;font-weight:600;color:var(--ink);">AI 四级实时预检结论</span>
+                <span id="m-verdict-badge"></span>
+              </div>
+              <div class="gate-list" id="m-gate-list"></div>
+            </div>
+
+            <div class="m-actions" id="m-actions"></div>
+          </div>
+        </div>
+
+        <!-- 右侧：云端黑盒 API 报文 + 自选本地照片预览 -->
+        <div class="api-panel">
+          <div class="panel-card">
+            <div class="panel-head">
+              <span class="panel-title">云端黑盒质检引擎 · 实时返回报文（脱敏 API 示例）</span>
+              <span class="badge green" id="api-latency"><span class="dot"></span>耗时 3.8s · HTTP 200</span>
+            </div>
+            <p style="font-size:12.5px;color:var(--sub);margin-bottom:10px;">
+              甲方原有后台/小程序只需调用此标准化接口即可获得四级质检结果，<strong>底层多模型路由、字形消歧与防套图特征库全部运行于黑盒引擎内部</strong>，兼顾 2 天极速上线与技术壁垒保护。
+            </p>
+            <div class="code-box" id="api-json-box"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <span class="panel-title">本地照片现场预览（演示支持任意实拍图挂接）</span>
+              <span style="font-size:12px;color:var(--muted);">纯本地浏览器读取 · 不上传服务器</span>
+            </div>
+            <div class="upload-zone">
+              <span>在会议室演示时，可直接选择本地充电桩铭牌或配电箱照片进行画面接入演示</span>
+              <label class="btn" style="flex-shrink:0;">
+                选择图片
+                <input type="file" id="local-img-input" accept="image/*" style="display:none;" />
+              </label>
+            </div>
+            <div class="preview-img-box" id="local-preview-box">
+              <img id="local-preview-img" src="" alt="本地图片预览" />
+              <div style="font-size:12.5px;">
+                <div style="font-weight:600;color:var(--ink);" id="local-preview-name">已加载本地图片</div>
+                <div style="color:var(--sub);margin-top:2px;">正式盲测版接入云端黑盒 API 后，将对实拍图执行真实 OCR 与工艺裁判分析。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 标签页 3: 平台审单副驾 ==================== -->
+    <section id="tab-copilot" class="tab-panel">
+      <div class="page-head">
+        <div>
+          <div class="page-kicker">PLATFORM AUDIT COPILOT · 零侵入挂接后台</div>
+          <h1 class="page-title">平台审单副驾：80% 绿灯秒放 · 20% 疑难精审</h1>
+          <p class="page-desc">面向品牌方客服与审核经理：AI 已替您完成 100% 工单的初筛、字符核对和跨单查重。审单员只需一键批量通过绿灯单，再集中处理 AI 标框提示的黄红灯异常单。</p>
+        </div>
+        <button class="btn btn-primary" id="btn-batch-pass">一键批量放行全部绿灯单</button>
+      </div>
+
+      <!-- 统计条 -->
+      <div class="stats-strip">
+        <div class="stat-card">
+          <div class="stat-val" id="stat-total">0</div>
+          <div class="stat-name">当前队列总单数</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-green">0</div>
+          <div class="stat-name">绿灯建议放行（待批）</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-review">0</div>
+          <div class="stat-name">黄 / 红灯需重点核验</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-done">0</div>
+          <div class="stat-name">本轮已完成裁决</div>
+        </div>
+      </div>
+
+      <div class="workbench">
+        <!-- 左侧工单列表 -->
+        <div class="queue-box">
+          <div class="queue-head">
+            <span style="font-size:13.5px;font-weight:700;color:var(--ink);">AI 预审分流队列</span>
+            <span style="font-size:11.5px;color:var(--muted);">点击工单查看核验详情</span>
+          </div>
+          <div class="filter-row">
+            <button class="filter-chip active" data-filter="all">全部</button>
+            <button class="filter-chip" data-filter="green">绿灯放行</button>
+            <button class="filter-chip" data-filter="amber">黄灯复核</button>
+            <button class="filter-chip" data-filter="red">红灯拦截</button>
+          </div>
+          <div class="order-list" id="copilot-order-list"></div>
+        </div>
+
+        <!-- 右侧核验详情 -->
+        <div class="detail-box" id="copilot-detail-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ==================== 矢量工程示意图生成（纯本地零外链） ====================
+    function makeSceneSvg(kind, options) {
+      options = options || {};
+      var codeText = options.codeText || "CP-0724D27Z-6231";
+      var warn = !!options.warn;
+      var dup = !!options.dup;
+      var blur = !!options.blur;
+
+      if (kind === "plate") {
+        var boxColor = warn ? "#B45309" : "#15803D";
+        return '<svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="260" height="150" fill="#EAEAEF"/>' +
+          '<rect x="34" y="20" width="192" height="110" rx="8" fill="#FFFFFF" stroke="#C7C7CC" stroke-width="1.5"/>' +
+          '<rect x="48" y="34" width="60" height="14" rx="3" fill="#1D1D1F"/>' +
+          '<text x="55" y="44" fill="#FFFFFF" font-size="8.5" font-family="sans-serif" font-weight="600">交流充电桩铭牌</text>' +
+          '<rect x="176" y="34" width="36" height="36" rx="3" fill="#F5F5F7" stroke="#D2D2D7"/>' +
+          '<path d="M182 40h8v8h-8zM198 40h8v8h-8zM182 56h8v8h-8zM194 52h12v12h-12z" fill="#1D1D1F"/>' +
+          '<text x="48" y="72" fill="#6E6E73" font-size="9" font-family="sans-serif">设备编号 S/N</text>' +
+          '<rect x="44" y="78" width="164" height="28" rx="4" fill="none" stroke="' + boxColor + '" stroke-width="2" stroke-dasharray="4 2"/>' +
+          '<text x="51" y="97" fill="#111111" font-size="13.5" font-family="monospace" font-weight="700">' + codeText + '</text>' +
+          '<text x="48" y="121" fill="#86868B" font-size="8.5" font-family="sans-serif">7kW · 220V · 校验置信度 ' + (warn ? '99.4%' : '99.8%') + '</text>' +
+          '</svg>';
+      }
+
+      if (kind === "box") {
+        var borderCol = dup ? "#B91C1C" : (blur ? "#B45309" : "#15803D");
+        var op = blur ? "0.45" : "1";
+        return '<svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="260" height="150" fill="' + (blur ? "#3A3A3C" : "#ECECEF") + '"/>' +
+          '<g opacity="' + op + '">' +
+          '<rect x="52" y="16" width="156" height="118" rx="6" fill="#FFFFFF" stroke="#B8B8BE" stroke-width="2"/>' +
+          '<rect x="68" y="32" width="124" height="44" rx="4" fill="#F5F5F7" stroke="#D2D2D7"/>' +
+          '<rect x="82" y="42" width="20" height="24" rx="2" fill="#1D1D1F"/>' +
+          '<rect x="110" y="42" width="20" height="24" rx="2" fill="#1D1D1F"/>' +
+          '<rect x="148" y="46" width="32" height="16" rx="2" fill="#6E6E73"/>' +
+          '<path d="M92 76v42M120 76v42M164 62v56" stroke="#424245" stroke-width="3" stroke-linecap="round"/>' +
+          '<circle cx="92" cy="118" r="5" fill="#1D1D1F"/><circle cx="120" cy="118" r="5" fill="#1D1D1F"/>' +
+          '</g>' +
+          '<rect x="46" y="12" width="168" height="126" rx="7" fill="none" stroke="' + borderCol + '" stroke-width="2.2"/>' +
+          '<rect x="52" y="14" width="114" height="18" rx="3" fill="' + borderCol + '"/>' +
+          '<text x="58" y="26" fill="#FFFFFF" font-size="9" font-family="sans-serif" font-weight="600">' +
+            (dup ? "警报：命中历史重复图库" : (blur ? "警报：暗光模糊 / 建议重拍" : "AI 检测：空开及封堵合格")) +
+          '</text>' +
+          '</svg>';
+      }
+
+      // overview
+      return '<svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="260" height="150" fill="#E8E8ED"/>' +
+        '<rect x="20" y="114" width="220" height="22" fill="#D1D1D6"/>' +
+        '<rect x="114" y="40" width="32" height="84" rx="4" fill="#1D1D1F"/>' +
+        '<rect x="106" y="24" width="48" height="36" rx="6" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="2"/>' +
+        '<rect x="118" y="34" width="24" height="10" rx="2" fill="#15803D"/>' +
+        '<path d="M154 44 C180 44, 185 88, 165 102" fill="none" stroke="#1D1D1F" stroke-width="3.5" stroke-linecap="round"/>' +
+        '<rect x="96" y="18" width="68" height="110" rx="6" fill="none" stroke="#15803D" stroke-width="1.8" stroke-dasharray="4 2"/>' +
+        '<text x="26" y="28" fill="#424245" font-size="9.5" font-family="sans-serif" font-weight="600">车位安装全景 · 外观与走线校验通过</text>' +
+        '</svg>';
+    }
+
+    // ==================== Tab 切换逻辑 ====================
+    function switchTab(tabName) {
+      document.querySelectorAll(".nav-tab").forEach(function (btn) {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-panel").forEach(function (p) {
+        p.classList.toggle("active", p.id === "tab-" + tabName);
+      });
+    }
+
+    document.querySelectorAll(".nav-tab").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    function showToast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function () {
+        el.classList.remove("show");
+      }, 2600);
+    }
+
+    // ==================== Tab 1: ROI 计算 ====================
+    function updateROI() {
+      var orders = Number(document.getElementById("slider-orders").value);
+      var staff = Number(document.getElementById("slider-staff").value);
+      document.getElementById("val-orders").textContent = orders.toLocaleString("zh-CN") + " 单/月";
+      document.getElementById("val-staff").textContent = staff + " 人";
+
+      // 年省审单人力成本 = 现有团队 * 12万/人/年 * 75%释放比例
+      var staffSaveWan = staff * 12 * 0.75;
+      // 下游服务商年释放利润 = 月单 * 12 * 45元/单
+      var vendorSaveWan = (orders * 12 * 45) / 10000;
+      var totalWan = staffSaveWan + vendorSaveWan;
+
+      document.getElementById("kpi-staff-save").textContent = "¥" + staffSaveWan.toFixed(1) + " 万";
+      document.getElementById("kpi-vendor-save").textContent = "¥" + vendorSaveWan.toFixed(1) + " 万";
+      document.getElementById("kpi-total-save").textContent = "¥" + totalWan.toFixed(1) + " 万";
+    }
+
+    document.getElementById("slider-orders").addEventListener("input", updateROI);
+    document.getElementById("slider-staff").addEventListener("input", updateROI);
+    updateROI();
+
+    // ==================== Tab 2: 师傅小程序端预检 ====================
+    var workerScenes = {
+      pass: {
+        statusTag: "绿灯可提交",
+        verdictClass: "green",
+        verdictText: "建议放行",
+        orderNo: "LZ-DEMO-202612-081",
+        vin: "LFMAS14U000081001",
+        deviceDisplay: "CP-0724D27Z-6231",
+        ocrDevice: "CP-0724D27Z-6231",
+        spec: "YJV-3*6 / 21 米",
+        latency: "耗时 3.8s · HTTP 200",
+        photos: [
+          { cap: "桩体铭牌照", kind: "plate", opts: { codeText: "CP-0724D27Z-6231" } },
+          { cap: "配电箱与封堵", kind: "box", opts: {} },
+          { cap: "车位完工全景", kind: "overview", opts: {} }
+        ],
+        gates: [
+          { level: "ok", text: "L1 画质与槽位：3/3 必传清晰完整" },
+          { level: "ok", text: "L2 铭牌核对：与录入 16/16 位完全一致" },
+          { level: "ok", text: "L3 工艺视觉裁判：空开、封堵及外观合规" },
+          { level: "ok", text: "L4 防欺诈查重：未命中历史图库 (12.4%)" }
+        ],
+        apiJson: {
+          order_id: "LZ-DEMO-202612-081",
+          engine_mode: "BLACKBOX_V4_PROD",
+          decision: "PASS_GREEN",
+          confidence: 0.992,
+          ocr_verify: { input: "CP-0724D27Z-6231", recognized: "CP-0724D27Z-6231", exact_match: true },
+          fraud_check: { max_similarity: 0.124, duplicated_order: null },
+          next_action: "ALLOW_FAST_SUBMIT"
+        },
+        actionMode: "submit"
+      },
+      fix: {
+        statusTag: "撤场前拦截",
+        verdictClass: "amber",
+        verdictText: "需现场纠偏",
+        orderNo: "LZ-DEMO-202612-082",
+        vin: "LFMAS14U000082009",
+        deviceDisplay: 'CP-0724<span class="char-diff">0</span>12Z-6037',
+        ocrDevice: "CP-0724O12Z-6037",
+        spec: "YJV-3*6 / 24 米",
+        latency: "耗时 4.2s · HTTP 200",
+        photos: [
+          { cap: "铭牌识别纠偏", kind: "plate", opts: { codeText: "CP-0724O12Z-6037", warn: true } },
+          { cap: "配电箱偏暗模糊", kind: "box", opts: { blur: true } },
+          { cap: "车位完工全景", kind: "overview", opts: {} }
+        ],
+        gates: [
+          { level: "warn", text: "L1 画质门禁：配电箱图欠曝模糊，请打开补光灯重拍" },
+          { level: "fail", text: "L2 铭牌核对：第 7 位手录为 0，铭牌实为字母 O" },
+          { level: "ok", text: "L3 外观与线材：铭牌规格与工单线径一致" },
+          { level: "ok", text: "L4 防欺诈查重：未命中历史图库 (14.1%)" }
+        ],
+        apiJson: {
+          order_id: "LZ-DEMO-202612-082",
+          engine_mode: "BLACKBOX_V4_PROD",
+          decision: "BLOCK_FIX_REQUIRED",
+          confidence: 0.986,
+          ocr_verify: {
+            input: "CP-0724012Z-6037",
+            recognized: "CP-0724O12Z-6037",
+            diff_positions: [{ index: 7, expected: "O", actual: "0" }]
+          },
+          quality_alerts: ["配电箱图片清晰度低于阈值，建议现场重拍"],
+          next_action: "PROMPT_WORKER_FIX_BEFORE_LEAVE"
+        },
+        actionMode: "fix"
+      },
+      fraud: {
+        statusTag: "高风险阻断",
+        verdictClass: "red",
+        verdictText: "疑似套图拦截",
+        orderNo: "LZ-DEMO-202612-083",
+        vin: "LFMAS14U000083015",
+        deviceDisplay: "CP-0724K19Z-4418",
+        ocrDevice: "CP-0724K19Z-4418",
+        spec: "YJV-3*6 / 18 米",
+        latency: "耗时 3.4s · HTTP 200",
+        photos: [
+          { cap: "桩体铭牌照", kind: "plate", opts: { codeText: "CP-0724K19Z-4418" } },
+          { cap: "命中历史套图", kind: "box", opts: { dup: true } },
+          { cap: "车位完工全景", kind: "overview", opts: {} }
+        ],
+        gates: [
+          { level: "ok", text: "L1 画质与槽位：3/3 必传清晰" },
+          { level: "ok", text: "L2 铭牌核对：编码 16/16 位匹配" },
+          { level: "ok", text: "L3 工艺外观：配电箱元件清晰" },
+          { level: "fail", text: "L4 防欺诈查重：与历史单 LZ-HIST-1109-442 相似度 98.6%" }
+        ],
+        apiJson: {
+          order_id: "LZ-DEMO-202612-083",
+          engine_mode: "BLACKBOX_V4_PROD",
+          decision: "REJECT_FRAUD_RISK",
+          confidence: 0.995,
+          fraud_check: {
+            max_similarity: 0.986,
+            matched_order_id: "LZ-HIST-1109-442",
+            matched_date: "2026-11-09",
+            reason: "跨工单复用同一配电箱施工照片"
+          },
+          next_action: "REQUIRE_LIVE_WATERMARK_CAPTURE"
+        },
+        actionMode: "blocked"
+      }
+    };
+
+    var currentSceneKey = "pass";
+    var fixedOrderPushed = false;
+
+    function renderWorkerScene(key) {
+      currentSceneKey = key;
+      var s = workerScenes[key];
+      document.querySelectorAll("[data-scene]").forEach(function (b) {
+        b.classList.toggle("active", b.dataset.scene === key);
+      });
+
+      document.getElementById("m-status-tag").textContent = s.statusTag;
+      document.getElementById("m-order-no").textContent = s.orderNo;
+      document.getElementById("m-vin").textContent = s.vin;
+      document.getElementById("m-device").innerHTML = s.deviceDisplay;
+      document.getElementById("m-spec").textContent = s.spec;
+      document.getElementById("api-latency").innerHTML = '<span class="dot"></span>' + s.latency;
+
+      var badge = document.getElementById("m-verdict-badge");
+      badge.className = "badge " + s.verdictClass;
+      badge.innerHTML = '<span class="dot"></span>' + s.verdictText;
+
+      document.getElementById("m-photo-strip").innerHTML = s.photos.map(function (p) {
+        return '<div class="photo-thumb">' + makeSceneSvg(p.kind, p.opts) + '<div class="photo-cap">' + p.cap + '</div></div>';
+      }).join("");
+
+      document.getElementById("m-gate-list").innerHTML = s.gates.map(function (g) {
+        var cls = g.level === "ok" ? "" : (g.level === "warn" ? " warn" : " fail");
+        var icon = g.level === "ok" ? "✓" : (g.level === "warn" ? "!" : "✕");
+        return '<div class="gate-item' + cls + '"><span>' + g.text + '</span><strong>' + icon + '</strong></div>';
+      }).join("");
+
+      document.getElementById("api-json-box").textContent = JSON.stringify(s.apiJson, null, 2);
+
+      var actionsEl = document.getElementById("m-actions");
+      if (s.actionMode === "submit") {
+        actionsEl.innerHTML = '<button class="btn btn-primary" onclick="pushWorkerOrderToCopilot()">确认提交至平台审单台（实时联动演示）</button>';
+      } else if (s.actionMode === "fix") {
+        actionsEl.innerHTML = '<button class="btn btn-primary" onclick="applyAutoFix()">一键采纳 AI 编码纠偏并模拟重拍</button>';
+      } else {
+        actionsEl.innerHTML = '<button class="btn btn-primary" disabled>红灯高风险：已阻断非现场旧图提交</button>';
+      }
+    }
+
+    function applyAutoFix() {
+      workerScenes.fix = {
+        statusTag: "纠偏后通过",
+        verdictClass: "green",
+        verdictText: "已通过可提交",
+        orderNo: "LZ-DEMO-202612-082",
+        vin: "LFMAS14U000082009",
+        deviceDisplay: "CP-0724O12Z-6037",
+        ocrDevice: "CP-0724O12Z-6037",
+        spec: "YJV-3*6 / 24 米",
+        latency: "重检 3.2s · HTTP 200",
+        photos: [
+          { cap: "桩体铭牌照", kind: "plate", opts: { codeText: "CP-0724O12Z-6037" } },
+          { cap: "重拍配电箱(已达标)", kind: "box", opts: {} },
+          { cap: "车位完工全景", kind: "overview", opts: {} }
+        ],
+        gates: [
+          { level: "ok", text: "L1 重拍画质：3/3 清晰无遮挡" },
+          { level: "ok", text: "L2 编码纠偏：已修正为 CP-0724O12Z-6037" },
+          { level: "ok", text: "L3 工艺视觉裁判：空开与封堵达标" },
+          { level: "ok", text: "L4 防欺诈查重：无历史复用 (11.2%)" }
+        ],
+        apiJson: {
+          order_id: "LZ-DEMO-202612-082",
+          engine_mode: "BLACKBOX_V4_PROD",
+          decision: "PASS_GREEN",
+          confidence: 0.996,
+          corrected_fields: { device_no: "CP-0724O12Z-6037" },
+          next_action: "ALLOW_FAST_SUBMIT"
+        },
+        actionMode: "submit"
+      };
+      renderWorkerScene("fix");
+      showToast("已采纳 AI 编码纠偏并重检通过，现可一次过审提交！");
+    }
+
+    function pushWorkerOrderToCopilot() {
+      var s = workerScenes[currentSceneKey];
+      var existing = copilotOrders.find(function (o) { return o.id === s.orderNo; });
+      if (!existing) {
+        copilotOrders.unshift({
+          id: s.orderNo,
+          city: "上海 · 浦东区",
+          vendor: "星曜新能源服务商（端侧预检直推）",
+          light: "green",
+          auditState: "pending",
+          deviceInput: s.ocrDevice,
+          deviceOcr: s.ocrDevice,
+          spec: s.spec,
+          dupRate: "11.8%",
+          dupSource: "无",
+          reason: "端侧小程序已通过四级预检，建议平台审单员一键放行。",
+          plateKind: { codeText: s.ocrDevice },
+          boxKind: {}
+        });
+      }
+      selectedOrderId = s.orderNo;
+      renderCopilot();
+      switchTab("copilot");
+      showToast("工单 " + s.orderNo + " 已实时推送到平台审单副驾！");
+    }
+
+    document.querySelectorAll("[data-scene]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        renderWorkerScene(btn.dataset.scene);
+      });
+    });
+
+    document.getElementById("btn-rerun-check").addEventListener("click", function () {
+      document.getElementById("api-latency").innerHTML = '<span class="dot"></span>正在调用黑盒引擎...';
+      setTimeout(function () {
+        renderWorkerScene(currentSceneKey);
+        showToast("云端黑盒质检完成（四级门禁核验完毕）");
+      }, 420);
+    });
+
+    document.getElementById("local-img-input").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        document.getElementById("local-preview-img").src = ev.target.result;
+        document.getElementById("local-preview-name").textContent = "已接入本地画面：" + file.name;
+        document.getElementById("local-preview-box").style.display = "flex";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // ==================== Tab 3: 平台审单副驾 ====================
+    var copilotOrders = [
+      {
+        id: "LZ-DEMO-202612-101",
+        city: "上海 · 闵行区",
+        vendor: "华东畅充工程团队",
+        light: "green",
+        auditState: "pending",
+        deviceInput: "CP-0724E11Z-5021",
+        deviceOcr: "CP-0724E11Z-5021",
+        spec: "YJV-3*6 / 19 米",
+        dupRate: "10.3%",
+        dupSource: "无",
+        reason: "铭牌逐位一致，配电箱及全景工艺达标，无重复图风险。",
+        plateKind: { codeText: "CP-0724E11Z-5021" },
+        boxKind: {}
+      },
+      {
+        id: "LZ-DEMO-202612-102",
+        city: "杭州 · 余杭区",
+        vendor: "钱塘智充服务商",
+        light: "amber",
+        auditState: "pending",
+        deviceInput: "CP-0724018Z-3391",
+        deviceOcr: "CP-0724O18Z-3391",
+        spec: "YJV-3*6 / 26 米",
+        dupRate: "15.2%",
+        dupSource: "无",
+        reason: "建议退回确认：录入设备号第 7 位为数字 0，铭牌图像显示为字母 O；配电箱照片光线偏暗。",
+        plateKind: { codeText: "CP-0724O18Z-3391", warn: true },
+        boxKind: { blur: true }
+      },
+      {
+        id: "LZ-DEMO-202612-103",
+        city: "苏州 · 工业园区",
+        vendor: "苏南快装合伙团队",
+        light: "red",
+        auditState: "pending",
+        deviceInput: "CP-0724F09Z-8812",
+        deviceOcr: "CP-0724F09Z-8812",
+        spec: "YJV-3*6 / 15 米",
+        dupRate: "98.6%",
+        dupSource: "LZ-HIST-1109-442 (2026-11-09)",
+        reason: "高风险退回：配电箱施工照与历史已审单 LZ-HIST-1109-442 图像相似度达 98.6%，疑似套图复用，请服务商补充带水印现拍图。",
+        plateKind: { codeText: "CP-0724F09Z-8812" },
+        boxKind: { dup: true }
+      },
+      {
+        id: "LZ-DEMO-202612-104",
+        city: "上海 · 嘉定区",
+        vendor: "华东畅充工程团队",
+        light: "green",
+        auditState: "pending",
+        deviceInput: "CP-0724H22Z-7740",
+        deviceOcr: "CP-0724H22Z-7740",
+        spec: "YJV-3*6 / 30 米",
+        dupRate: "9.8%",
+        dupSource: "无",
+        reason: "四级门禁全项通过，OCR 置信度 99.7%。",
+        plateKind: { codeText: "CP-0724H22Z-7740" },
+        boxKind: {}
+      },
+      {
+        id: "LZ-DEMO-202612-105",
+        city: "宁波 · 鄞州区",
+        vendor: "甬城通电服务站",
+        light: "green",
+        auditState: "pending",
+        deviceInput: "CP-0724M04Z-9102",
+        deviceOcr: "CP-0724M04Z-9102",
+        spec: "YJV-3*6 / 22 米",
+        dupRate: "12.0%",
+        dupSource: "无",
+        reason: "四级门禁全项通过，可随绿灯批次一键放行。",
+        plateKind: { codeText: "CP-0724M04Z-9102" },
+        boxKind: {}
+      }
+    ];
+
+    var currentFilter = "all";
+    var selectedOrderId = copilotOrders[0].id;
+
+    function lightLabel(light) {
+      if (light === "green") return "绿灯建议放行";
+      if (light === "amber") return "黄灯字符/画质复核";
+      return "红灯疑似套图";
+    }
+
+    function stateText(s) {
+      if (s === "approved") return " · 已放行";
+      if (s === "returned") return " · 已退回";
+      return "";
+    }
+
+    function renderCopilot() {
+      var total = copilotOrders.length;
+      var greenPending = copilotOrders.filter(function (o) { return o.light === "green" && o.auditState === "pending"; }).length;
+      var reviewPending = copilotOrders.filter(function (o) { return o.light !== "green" && o.auditState === "pending"; }).length;
+      var done = copilotOrders.filter(function (o) { return o.auditState !== "pending"; }).length;
+
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-green").textContent = greenPending;
+      document.getElementById("stat-review").textContent = reviewPending;
+      document.getElementById("stat-done").textContent = done;
+
+      var list = copilotOrders.filter(function (o) {
+        return currentFilter === "all" || o.light === currentFilter;
+      });
+
+      var listEl = document.getElementById("copilot-order-list");
+      listEl.innerHTML = list.map(function (o) {
+        var activeCls = o.id === selectedOrderId ? " active" : "";
+        return '<div class="order-item' + activeCls + '" onclick="selectOrder(\'' + o.id + '\')">' +
+          '<div class="order-top">' +
+            '<span class="order-no">' + o.id + '</span>' +
+            '<span class="badge ' + o.light + '"><span class="dot"></span>' + lightLabel(o.light) + stateText(o.auditState) + '</span>' +
+          '</div>' +
+          '<div class="order-meta">' + o.city + ' · ' + o.vendor + '</div>' +
+        '</div>';
+      }).join("");
+
+      var cur = copilotOrders.find(function (o) { return o.id === selectedOrderId; }) || list[0];
+      if (!cur) return;
+      selectedOrderId = cur.id;
+
+      var detailEl = document.getElementById("copilot-detail-box");
+      var matchOk = cur.deviceInput === cur.deviceOcr;
+      detailEl.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);">' +
+          '<div>' +
+            '<div style="font-size:17px;font-weight:700;color:var(--ink);font-family:ui-monospace,Menlo,monospace;">' + cur.id + '</div>' +
+            '<div style="font-size:12.5px;color:var(--sub);margin-top:2px;">' + cur.city + ' ｜ 服务商：' + cur.vendor + ' ｜ 规格：' + cur.spec + '</div>' +
+          '</div>' +
+          '<span class="badge ' + cur.light + '"><span class="dot"></span>' + lightLabel(cur.light) + stateText(cur.auditState) + '</span>' +
+        '</div>' +
+
+        '<div class="detail-photos">' +
+          '<div class="detail-photo-card">' + makeSceneSvg("plate", cur.plateKind) +
+            '<div class="detail-photo-foot"><span>铭牌识别</span><span style="font-family:monospace;font-weight:600;">' + cur.deviceOcr + '</span></div>' +
+          '</div>' +
+          '<div class="detail-photo-card">' + makeSceneSvg("box", cur.boxKind) +
+            '<div class="detail-photo-foot"><span>配电箱工艺</span><span style="font-weight:600;">' + (cur.boxKind.dup ? "相似度 " + cur.dupRate : (cur.boxKind.blur ? "偏暗模糊" : "封堵合格")) + '</span></div>' +
+          '</div>' +
+          '<div class="detail-photo-card">' + makeSceneSvg("overview", {}) +
+            '<div class="detail-photo-foot"><span>车位安装全景</span><span style="font-weight:600;">达标</span></div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="table-wrap"><table class="audit-table">' +
+          '<thead><tr><th>AI 质检维度</th><th>系统录入值</th><th>AI 视觉/图库核验结论</th><th>状态</th></tr></thead>' +
+          '<tbody>' +
+            '<tr>' +
+              '<td><strong>设备号逐位核对</strong></td>' +
+              '<td style="font-family:monospace;">' + cur.deviceInput + '</td>' +
+              '<td style="font-family:monospace;">' + cur.deviceOcr + (matchOk ? '（16/16 位完全一致）' : '（发现 O/0 字符差异）') + '</td>' +
+              '<td>' + (matchOk ? '<span class="badge green">通过</span>' : '<span class="badge amber">字符不符</span>') + '</td>' +
+            '</tr>' +
+            '<tr>' +
+              '<td><strong>画质与工艺规范</strong></td>' +
+              '<td>3 项必传照片</td>' +
+              '<td>' + (cur.boxKind.blur ? '配电箱画面暗光虚焦，局部难辨空开参数' : '孔洞封堵、线缆规格与外观均达标') + '</td>' +
+              '<td>' + (cur.boxKind.blur ? '<span class="badge amber">待核画质</span>' : '<span class="badge green">通过</span>') + '</td>' +
+            '</tr>' +
+            '<tr>' +
+              '<td><strong>跨单套图防欺诈</strong></td>' +
+              '<td>历史图库比对</td>' +
+              '<td>最高图像指纹相似度 ' + cur.dupRate + '（命中关联单：' + cur.dupSource + '）</td>' +
+              '<td>' + (cur.light === "red" ? '<span class="badge red">高风险套图</span>' : '<span class="badge green">无重复</span>') + '</td>' +
+            '</tr>' +
+          '</tbody>' +
+        '</table></div>' +
+
+        '<div style="background:var(--surface);border-radius:8px;padding:12px 14px;font-size:12.8px;">' +
+          '<strong style="color:var(--ink);">AI 审单建议与自动生成话术：</strong>' +
+          '<span style="color:var(--text);">' + cur.reason + '</span>' +
+        '</div>' +
+
+        '<div class="action-bar">' +
+          '<span style="font-size:12px;color:var(--muted);">人工裁决结果将自动回流离线评测集，持续优化引擎阈值</span>' +
+          '<div style="display:flex;gap:8px;">' +
+            '<button class="btn" onclick="decideOrder(\'' + cur.id + '\', \'returned\')">采用 AI 话术并退回重传</button>' +
+            '<button class="btn btn-primary" onclick="decideOrder(\'' + cur.id + '\', \'approved\')">确认审核通过</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function selectOrder(id) {
+      selectedOrderId = id;
+      renderCopilot();
+    }
+
+    function decideOrder(id, state) {
+      var o = copilotOrders.find(function (x) { return x.id === id; });
+      if (!o) return;
+      o.auditState = state;
+      renderCopilot();
+      showToast(state === "approved" ? "工单 " + id + " 已审核通过" : "工单 " + id + " 已附带 AI 规范话术退回");
+    }
+
+    document.querySelectorAll(".filter-chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        document.querySelectorAll(".filter-chip").forEach(function (c) { c.classList.remove("active"); });
+        chip.classList.add("active");
+        currentFilter = chip.dataset.filter;
+        renderCopilot();
+      });
+    });
+
+    document.getElementById("btn-batch-pass").addEventListener("click", function () {
+      var count = 0;
+      copilotOrders.forEach(function (o) {
+        if (o.light === "green" && o.auditState === "pending") {
+          o.auditState = "approved";
+          count += 1;
+        }
+      });
+      renderCopilot();
+      showToast(count > 0 ? "已一键批量放行 " + count + " 笔绿灯工单！" : "当前没有待放行的绿灯工单");
+    });
+
+    renderWorkerScene("pass");
+    renderCopilot();
+  </script>
+</body>
+</html>
