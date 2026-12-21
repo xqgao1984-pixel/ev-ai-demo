@@ -1,2 +1,5 @@
-# ev-ai-demo
-EV charging AI QA &amp; review interactive demo
+# 智审中台 · 工程履约视觉风控系统（交互演示版）
+
+- **在线演示地址**：https://xqgao1984-pixel.github.io/ev-ai-demo/
+- **快捷键**：`1` 智驾分流台 ｜ `2` 副驾精审画布 ｜ `3` 全库反作弊雷达 ｜ `4` 规则与影子报告
+- **说明**：演示数据均已完成工单与施工队脱敏，施工图元数据已清理；支持笔记本离线直接打开或在线访问。
